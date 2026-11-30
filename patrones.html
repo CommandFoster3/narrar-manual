@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Narrar · Patrones</title>
+<!-- NARRAR · Patrones. Las piezas de cada patrón respiran y se apartan del cursor.
+     Abre un patrón concreto con #oliva, #taupe, #gris, #crema o #amarillo. Altura recomendada del iframe: 760 px -->
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap">
+<style>
+  :root { --crema:#FBFCE9; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; overflow:hidden; }
+  body { background:#5F6348; font-family:"Sentient", Georgia, serif; user-select:none; -webkit-user-select:none; transition:background-color 1.2s; }
+  .escena { position:fixed; inset:0; overflow:hidden; opacity:0; transition:opacity 1.2s cubic-bezier(.4,0,.2,1); }
+  .escena.on { opacity:1; }
+  .lienzo { position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; }
+  .p { position:absolute; display:block; pointer-events:none; -webkit-user-drag:none; will-change:transform; }
+  .flechas { position:fixed; right:24px; bottom:18px; z-index:5; color:var(--crema); mix-blend-mode:difference; }
+  .flechas button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:6px 0 6px 26px; font-size:28px; line-height:1; opacity:.9; }
+  .flechas button:focus-visible { outline:1px solid currentColor; outline-offset:2px; }
+  body.video .flechas { display:none; }
+  @media (max-width:600px) { .flechas { right:12px; bottom:10px; } }
+</style>
+</head>
+<body>
+<div class="flechas"><button id="ant" aria-label="Patrón anterior">←</button><button id="sig" aria-label="Patrón siguiente">→</button></div>
+<script>
+(function () {
+  var D = {"gris": {"bg": "#CCCCCC", "layers": [{"f": "gris-00.webp", "x": -160.0, "y": -10.0, "w": 101.7, "h": 1108.3, "flor": 0}, {"f": "gris-01.webp", "x": 0.0, "y": 890.8, "w": 1184.2, "h": 189.2, "flor": 0}, {"f": "gris-02.webp", "x": 0.0, "y": 740.8, "w": 1189.2, "h": 304.2, "flor": 0}, {"f": "gris-03.webp", "x": 214.2, "y": 613.3, "w": 308.3, "h": 278.3, "flor": 0}, {"f": "gris-04.webp", "x": 1173.3, "y": 806.7, "w": 746.7, "h": 273.3, "flor": 0}, {"f": "gris-05.webp", "x": 1308.3, "y": 670.8, "w": 470.8, "h": 245.8, "flor": 0}, {"f": "gris-06.webp", "x": 1121.7, "y": 525.8, "w": 798.3, "h": 554.2, "flor": 0}, {"f": "gris-07.webp", "x": 585.0, "y": 344.2, "w": 373.3, "h": 290.8, "flor": 0}, {"f": "gris-08.webp", "x": 887.5, "y": 249.2, "w": 290.8, "h": 245.8, "flor": 0}, {"f": "gris-09.webp", "x": 680.0, "y": 438.3, "w": 474.2, "h": 422.5, "flor": 0}, {"f": "gris-10.webp", "x": 557.5, "y": 23.3, "w": 701.7, "h": 340.8, "flor": 0}]}, "crema": {"bg": "#FBFCE9", "layers": [{"f": "crema-00.webp", "x": 620.8, "y": 720.0, "w": 810.0, "h": 360.0, "flor": 0}, {"f": "crema-01.webp", "x": 395.8, "y": 260.0, "w": 557.5, "h": 574.2, "flor": 0}, {"f": "crema-02.webp", "x": 847.5, "y": 0.0, "w": 1072.5, "h": 770.8, "flor": 0}, {"f": "crema-03.webp", "x": 1458.3, "y": 656.7, "w": 461.7, "h": 423.3, "flor": 0}, {"f": "crema-04.webp", "x": 0.0, "y": 0.0, "w": 391.7, "h": 1080.0, "flor": 0}, {"f": "crema-05.webp", "x": 526.7, "y": 0.0, "w": 370.0, "h": 243.3, "flor": 1}, {"f": "crema-06.webp", "x": 1971.7, "y": 45.8, "w": 108.3, "h": 508.3, "flor": 0}, {"f": "crema-07.webp", "x": 1971.7, "y": 686.7, "w": 108.3, "h": 411.7, "flor": 0}]}, "oliva": {"bg": "#5F6348", "layers": [{"f": "oliva-00.webp", "x": -160.0, "y": -160.0, "w": 1583.3, "h": 1196.7, "flor": 0}, {"f": "oliva-01.webp", "x": 1437.5, "y": -160.0, "w": 642.5, "h": 788.3, "flor": 0}, {"f": "oliva-02.webp", "x": 735.0, "y": 408.3, "w": 1158.3, "h": 831.7, "flor": 0}, {"f": "oliva-03.webp", "x": -160.0, "y": 679.2, "w": 575.0, "h": 560.8, "flor": 0}, {"f": "oliva-04.webp", "x": 1778.3, "y": 361.7, "w": 301.7, "h": 854.2, "flor": 0}, {"f": "oliva-05.webp", "x": 1285.8, "y": -160.0, "w": 281.7, "h": 339.2, "flor": 1}, {"f": "oliva-06.webp", "x": 425.8, "y": 926.7, "w": 276.7, "h": 313.3, "flor": 1}, {"f": "oliva-07.webp", "x": 177.5, "y": 963.3, "w": 268.3, "h": 276.7, "flor": 1}, {"f": "oliva-08.webp", "x": -19.2, "y": -160.0, "w": 1948.3, "h": 30.0, "flor": 0}]}, "amarillo": {"bg": "#FFEC84", "layers": [{"f": "amarillo-00.webp", "x": -160.0, "y": 19.2, "w": 120.0, "h": 578.3, "flor": 0}, {"f": "amarillo-01.webp", "x": -160.0, "y": 441.7, "w": 120.0, "h": 628.3, "flor": 0}, {"f": "amarillo-02.webp", "x": 762.5, "y": 331.7, "w": 1157.5, "h": 748.3, "flor": 0}, {"f": "amarillo-03.webp", "x": 0.0, "y": 0.0, "w": 1200.0, "h": 735.0, "flor": 0}, {"f": "amarillo-04.webp", "x": 1129.2, "y": 0.0, "w": 790.8, "h": 668.3, "flor": 0}, {"f": "amarillo-05.webp", "x": 0.0, "y": 441.7, "w": 775.0, "h": 638.3, "flor": 0}, {"f": "amarillo-06.webp", "x": 616.7, "y": 50.8, "w": 669.2, "h": 599.2, "flor": 0}, {"f": "amarillo-07.webp", "x": 1155.0, "y": 469.2, "w": 248.3, "h": 165.8, "flor": 1}]}, "taupe": {"bg": "#A18F7E", "layers": [{"f": "taupe-00.webp", "x": 0.0, "y": 0.0, "w": 1473.3, "h": 636.7, "flor": 0}, {"f": "taupe-01.webp", "x": 788.3, "y": 408.3, "w": 1131.7, "h": 671.7, "flor": 0}, {"f": "taupe-02.webp", "x": 0.0, "y": 574.2, "w": 819.2, "h": 505.8, "flor": 0}, {"f": "taupe-03.webp", "x": 1464.2, "y": 0.0, "w": 455.8, "h": 600.0, "flor": 0}, {"f": "taupe-04.webp", "x": 0.0, "y": 217.5, "w": 304.2, "h": 578.3, "flor": 0}, {"f": "taupe-05.webp", "x": 758.3, "y": 540.8, "w": 314.2, "h": 205.0, "flor": 1}]}}, ORDEN = ["oliva", "taupe", "gris", "crema", "amarillo"], T = 20;   /* todo el movimiento se repite cada 20 s */
+  var video = /[?&]video/.test(location.search); if (video) document.body.classList.add("video");
+  function rnd(s) { return function () { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
+  var escenas = {};
+  function crear(nombre) {
+    if (escenas[nombre]) return escenas[nombre];
+    var P = D[nombre], esc = document.createElement("div"); esc.className = "escena"; esc.style.background = P.bg;
+    var lz = document.createElement("div"); lz.className = "lienzo"; esc.appendChild(lz);
+    var r = rnd(nombre.length * 977 + nombre.charCodeAt(0) * 31), n = P.layers.length;
+    var piezas = P.layers.map(function (L, i) {
+      var img = new Image(); img.src = "assets/patrones/" + L.f; img.alt = ""; img.className = "p"; img.draggable = false; img.decoding = "async";
+      img.style.left = L.x + "px"; img.style.top = L.y + "px"; img.style.width = L.w + "px"; img.style.height = L.h + "px";
+      lz.appendChild(img);
+      var grande = L.w * L.h > 300000;
+      return { el:img, cx:L.x + L.w / 2, cy:L.y + L.h / 2, flor:L.flor,
+               A:(grande ? 5 : 8) + r() * 4, R:L.flor ? 6 + r() * 3 : (grande ? .35 : .7) + r() * .5,
+               k1:1 + Math.floor(r() * 2), k2:1 + Math.floor(r() * 3), k3:1 + Math.floor(r() * 2),
+               f1:r() * 6.283, f2:r() * 6.283, f3:r() * 6.283, prof:.35 + .65 * (i + 1) / n, ex:0, ey:0 };
+    });
+    document.body.insertBefore(esc, document.querySelector(".flechas"));
+    escenas[nombre] = { el:esc, lz:lz, piezas:piezas };
+    return escenas[nombre];
+  }
+  /* el lienzo de 1920×1080 cubre la pantalla, con un poco de holgura para que nada deje ver el borde */
+  var k = 1, ox = 0, oy = 0;
+  function encuadre() {
+    k = Math.max(innerWidth / 1920, innerHeight / 1080) * 1.06; ox = (innerWidth - 1920 * k) / 2; oy = (innerHeight - 1080 * k) / 2;
+    Object.keys(escenas).forEach(function (n) { escenas[n].lz.style.transform = "translate(" + ox + "px," + oy + "px) scale(" + k + ")"; });
+  }
+  var mx = 0, my = 0, hay = false;
+  function mover(esc, t, suave) {
+    var w = 6.2832 * t / T, cx = (mx - ox) / k, cy = (my - oy) / k;
+    esc.piezas.forEach(function (p) {
+      var tx = 0, ty = 0;
+      if (hay && !video) {   /* se apartan un poco del cursor y se desplazan según su profundidad */
+        var dx = p.cx - cx, dy = p.cy - cy, d = Math.hypot(dx, dy) || 1, f = 10 * Math.exp(-Math.pow(d / 420, 2));
+        tx = dx / d * f + (cx - 960) * -.008 * p.prof; ty = dy / d * f + (cy - 540) * -.008 * p.prof;
+      }
+      p.ex += (tx - p.ex) * (suave ? .06 : 1); p.ey += (ty - p.ey) * (suave ? .06 : 1);
+      var x = p.A * Math.sin(w * p.k1 + p.f1) + p.ex, y = p.A * .8 * Math.cos(w * p.k2 + p.f2) + p.ey, a = p.R * Math.sin(w * p.k3 + p.f3);
+      p.el.style.transform = "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px) rotate(" + a.toFixed(3) + "deg)";
+    });
+  }
+  var actual = ORDEN.indexOf(location.hash.slice(1)); if (actual < 0) actual = 0;
+  function mostrar(i) {
+    actual = (i + ORDEN.length) % ORDEN.length;
+    var n = ORDEN[actual], e = crear(n); encuadre();
+    Object.keys(escenas).forEach(function (m) { escenas[m].el.classList.toggle("on", m === n); escenas[m].el.style.zIndex = m === n ? 2 : 1; });
+    document.body.style.backgroundColor = D[n].bg;
+    crear(ORDEN[(actual + 1) % ORDEN.length]);   /* precarga el siguiente */
+    encuadre();
+    try { history.replaceState(null, "", "#" + n); } catch (_) {}
+  }
+  document.getElementById("sig").addEventListener("click", function () { mostrar(actual + 1); });
+  document.getElementById("ant").addEventListener("click", function () { mostrar(actual - 1); });
+  addEventListener("keydown", function (e) { if (e.key === "ArrowRight") mostrar(actual + 1); if (e.key === "ArrowLeft") mostrar(actual - 1); });
+  addEventListener("pointermove", function (e) { mx = e.clientX; my = e.clientY; hay = true; });
+  document.addEventListener("pointerleave", function () { hay = false; });
+  addEventListener("resize", encuadre);
+  addEventListener("hashchange", function () { var i = ORDEN.indexOf(location.hash.slice(1)); if (i >= 0 && i !== actual) mostrar(i); });
+  var t0 = performance.now(), reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function bucle(now) {
+    var t = reducido ? 0 : (now - t0) / 1000;
+    Object.keys(escenas).forEach(function (n) { if (escenas[n].el.classList.contains("on") || n === ORDEN[actual]) mover(escenas[n], t, true); });
+    requestAnimationFrame(bucle);
+  }
+  /* modo video: un fotograma por llamada, los cinco patrones encadenados en un bucle de T segundos */
+  window.__video = function (t) {
+    ORDEN.forEach(function (n) { crear(n); }); encuadre();
+    var dur = T / ORDEN.length, fade = .9, i = Math.floor(t / dur) % ORDEN.length, loc = t - i * dur, j = (i + 1) % ORDEN.length;
+    ORDEN.forEach(function (n, q) {
+      var e = escenas[n].el; e.style.transition = "none";
+      var o = q === i ? 1 : (q === j && loc > dur - fade ? (loc - (dur - fade)) / fade : 0);
+      e.style.opacity = o; e.style.zIndex = q === j ? 2 : 1; if (o > 0) mover(escenas[n], t, false);
+    });
+  };
+  window.__listo = function () { return [].every.call(document.images, function (im) { return im.complete; }); };
+  if (video) { window.__video(0); } else { mostrar(actual); requestAnimationFrame(bucle); }
+})();
+</script>
+</body>
+</html>
