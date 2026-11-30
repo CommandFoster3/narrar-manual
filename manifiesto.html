@@ -8,7 +8,7 @@
      El texto está en curvas de Exposure (sin publicar la fuente). Altura recomendada del iframe: 760 px -->
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=sentient@300,400&display=swap">
 <style>
-  :root { --crema:#FBFCE9; --negro:#0B0A07; --mt:46px; --ml:14px; --ease:cubic-bezier(.2,.7,.2,1); }
+  :root { --crema:#FBFCE9; --negro:#0B0A07; --mt:0px; --ml:0px; --ease:cubic-bezier(.2,.7,.2,1); }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; }
   body { background:var(--crema); color:var(--negro); font-family:"Sentient", Georgia, serif; -webkit-font-smoothing:antialiased;
@@ -33,15 +33,15 @@
   /* ficha: márgenes de papel con notas de archivo */
   .banda { position:fixed; left:var(--ml); right:var(--ml); height:var(--mt); display:grid; grid-template-columns:1fr auto 1fr; align-items:center;
            font-size:12.5px; letter-spacing:.02em; z-index:6; }
-  .banda.arr { top:0; } .banda.abj { bottom:0; }
+  .banda.arr { top:0; } .banda.abj { bottom:18px; right:24px; left:auto; height:auto; color:var(--crema); mix-blend-mode:difference; }
   .banda > :nth-child(2) { text-align:center; } .banda > :last-child { text-align:right; }
   .banda .m { opacity:.55; }
   #pista { transition:opacity 1.2s var(--ease); } #pista.fuera { opacity:0; }
-  .banda button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:4px 0 4px 22px; font-size:20px; line-height:1; letter-spacing:inherit; opacity:.7; transition:opacity .3s; }
+  .banda button { font:inherit; color:inherit; background:none; border:0; cursor:pointer; padding:6px 0 6px 26px; font-size:28px; line-height:1; letter-spacing:inherit; opacity:.9; transition:opacity .3s; }
   .banda button:hover, .banda button:focus-visible { opacity:1; outline:none; }
   .cuenta { font-variant-numeric:tabular-nums; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  @media (max-width:600px) { :root { --mt:42px; --ml:10px; } .banda { font-size:11px; } }
+  @media (max-width:600px) { .banda.abj { right:12px; bottom:10px; } }
   @media (prefers-reduced-motion: reduce) { .w, .num { transition:none; } }
 </style>
 </head>
