@@ -31,7 +31,7 @@
   .heroe.on svg { clip-path:inset(-20% -10% -20% 0); }
   .heroe .l { transform-box:fill-box; transform-origin:50% 60%; animation:vaiven var(--t,4s) ease-in-out var(--d,0s) infinite alternate; }
   @keyframes vaiven { from { transform:translateY(var(--y1,0)) rotate(var(--r1,0deg)); } to { transform:translateY(var(--y2,0)) rotate(var(--r2,0deg)); } }
-  .lado { grid-column:4; grid-row:2; display:flex; flex-direction:column; justify-content:space-between; min-height:0; position:relative; }
+  .lado { grid-column:4; grid-row:2; display:flex; flex-direction:column; justify-content:flex-end; min-height:0; position:relative; }
   .juego { display:grid; row-gap:.3em; }
   .juego svg { display:block; height:1.7em; width:auto; max-width:100%; overflow:visible; fill:currentColor; font-size:var(--nota); }
   .pie { position:relative; z-index:3; }
@@ -63,7 +63,6 @@
     <div class="heroe" id="heroe" aria-hidden="true"></div>
   </div>
   <div class="lado">
-    <div class="juego" id="juego" role="img" aria-label="Juego de caracteres de Narrar Trazo"></div>
     <div class="pie">
       <div class="barra"><i id="barra"></i></div>
       <div class="flechas"><button id="ant" aria-label="Frase anterior">←</button><button id="sig" aria-label="Frase siguiente">→</button></div>
@@ -86,8 +85,7 @@
     var S = D.st[box.dataset.t]; box.setAttribute("aria-label", S.t);
     S.lines.forEach(function (ln) { var row = document.createElement("span"); row.className = "ln"; ln.forEach(function (w) { row.appendChild(palabra(w.g, w.w)); }); box.appendChild(row); });
   });
-  var juego = document.getElementById("juego");
-  D.juego.forEach(function (j) { var svg = el("svg", { viewBox:"0 -1000 " + j[1] + " 1450", "aria-hidden":"true" }); j[0].forEach(function (it) { svg.appendChild(el("use", { href:ids[it[0]], x:it[1], y:-(it[3] || 0) })); }); juego.appendChild(svg); });
+  if (false) D.juego.forEach(function (j) { var svg = el("svg", { viewBox:"0 -1000 " + j[1] + " 1450", "aria-hidden":"true" }); j[0].forEach(function (it) { svg.appendChild(el("use", { href:ids[it[0]], x:it[1], y:-(it[3] || 0) })); }); juego.appendChild(svg); });
   var cuenta = document.getElementById("cuenta");
   function numero(i) {
     var t = ("0" + (i + 1)).slice(-2) + " / " + ("0" + D.frases.length).slice(-2), m = { "/":"10", " ":"11" }, x = 0, items = [];
