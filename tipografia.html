@@ -13,21 +13,22 @@
   html, body { height:100%; }
   body { background:var(--gris); color:var(--negro); font-family:"Sentient", Georgia, serif; -webkit-font-smoothing:antialiased;
          overflow-x:hidden; user-select:none; -webkit-user-select:none; }
-  .hoja { height:100%; min-height:640px; padding:var(--pad); display:grid; grid-template-rows:auto auto minmax(0,1fr) auto; row-gap:clamp(14px,2.8vh,34px); }
+  .hoja { min-height:100%; padding:var(--pad); display:grid; grid-template-rows:auto auto auto auto; align-content:space-between; row-gap:clamp(14px,2.8vh,34px); }
   .eti { font-size:12.5px; letter-spacing:.02em; opacity:.55; font-weight:300; display:flex; justify-content:space-between; gap:16px; }
   svg.l { display:block; width:100%; height:auto; overflow:visible; fill:currentColor; }
   .cols, .juego { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); column-gap:var(--gap); }
   :root { --gap:clamp(20px,3vw,48px); }
   .cols { min-height:0; }
-  .col { display:grid; grid-template-rows:auto minmax(0,1fr) auto; row-gap:clamp(8px,1.6vh,16px); min-width:0; min-height:0; }
-  .col .aa { height:100%; min-height:60px; width:auto; max-width:100%; display:block; overflow:visible; fill:currentColor; justify-self:start; }
+  .col { display:grid; grid-template-rows:auto auto auto; row-gap:clamp(8px,1.6vh,16px); min-width:0; min-height:0; }
+  .caja { position:relative; height:120px; min-width:0; }
+  .col .aa { position:absolute; left:0; bottom:0; display:block; overflow:visible; fill:currentColor; }
   .frase { display:flex; flex-wrap:wrap; column-gap:.26em; font-size:clamp(18px,2.1vw,30px); }
   .w { position:relative; height:1.25em; }
   .w svg { position:absolute; left:0; top:-.18em; height:1.5em; overflow:visible; fill:currentColor; }
   .grupo { display:grid; row-gap:.1em; min-width:0; }
   .juego svg.l { width:auto; max-width:100%; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-  @media (max-width:700px) { .hoja { height:auto; } .cols, .juego { grid-template-columns:1fr; row-gap:28px; } .col .aa { height:150px; } }
+  @media (max-width:700px) { .hoja { height:auto; } .cols, .juego { grid-template-columns:1fr; row-gap:28px; } .caja { height:150px !important; } }
 </style>
 </head>
 <body>
@@ -78,11 +79,11 @@
   cuerpo();
 
   /* columnas: cada peso en reposo, sin efecto */
-  var cols = document.getElementById("cols"), NOM = { "0":"0", "-20":"−20", "-40":"−40" };
+  var cajas = [], cols = document.getElementById("cols"), NOM = { "0":"0", "-20":"−20", "-40":"−40" };
   D.cols.forEach(function (c) {
     var col = document.createElement("div"); col.className = "col";
     var e = document.createElement("div"); e.className = "eti"; e.innerHTML = "<span>Exposure " + NOM[c.v] + "</span>"; col.appendChild(e);
-    var aa = el("svg", { "class":"aa", viewBox:"0 -760 " + c.aa.w + " 800", "aria-hidden":"true" }); uses(aa, c.aa.g); col.appendChild(aa);
+    var aa = el("svg", { "class":"aa", viewBox:"0 -760 " + c.aa.w + " 800", "aria-hidden":"true" }); uses(aa, c.aa.g); var caja = document.createElement("div"); caja.className = "caja"; caja.appendChild(aa); col.appendChild(caja); cajas.push({ caja:caja, svg:aa, r:c.aa.w / 800 });
     var fr = document.createElement("div"); fr.className = "frase"; fr.setAttribute("aria-label", c.t);
     c.words.forEach(function (w) {
       var s = document.createElement("span"); s.className = "w"; s.style.width = (w.w / D.upm) + "em";
@@ -93,6 +94,22 @@
   });
 
   /* medir: centro de cada letra en pantalla y radio según su tamaño */
+  /* el "Aa" ocupa todo el alto libre de su columna, sin pisar el texto de abajo */
+  var hoja = document.querySelector(".hoja");
+  function ajustarAa() {
+    if (innerWidth > 700) {   /* alto libre = pantalla menos todo lo demás; nunca menos de 90 px */
+      cajas.forEach(function (o) { o.caja.style.height = "0px"; });
+      hoja.style.minHeight = "0"; var usado = hoja.offsetHeight; hoja.style.minHeight = "";
+      var h = Math.max(90, Math.min(460, Math.max(innerHeight, 480) - usado - 2));
+      cajas.forEach(function (o) { o.caja.style.height = h + "px"; });
+    } else cajas.forEach(function (o) { o.caja.style.height = ""; });
+    cajas.forEach(function (o) {
+      var h = o.caja.clientHeight, w = o.caja.clientWidth, sh = h, sw = h * o.r;
+      if (sw > w) { sw = w; sh = w / o.r; }
+      o.svg.style.width = sw + "px"; o.svg.style.height = sh + "px";
+    });
+  }
+  ajustarAa();
   function medir() {
     var cache = new Map();
     letras.forEach(function (l) {
@@ -127,7 +144,7 @@
   addEventListener("pointerdown", function (e) { mx = e.clientX; my = e.clientY; hay = true; fantasma = null; pedir(); });
   document.addEventListener("pointerleave", function () { hay = false; pedir(); });
   addEventListener("scroll", function () { medir(); pedir(); }, { passive:true });
-  addEventListener("resize", function () { cuerpo(); medir(); pedir(); });
+  addEventListener("resize", function () { ajustarAa(); cuerpo(); medir(); pedir(); });
   medir(); setTimeout(medir, 300);
   /* al abrir, un cursor invisible recorre el título una vez para mostrar el efecto */
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) setTimeout(function () {
